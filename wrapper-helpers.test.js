@@ -418,7 +418,11 @@ assert.strictEqual(liveEgg.variables.find((variable) => variable.env_variable ==
 assert.match(liveEgg.startup, /-logfile "\$\{LOG_FILE/);
 const liveEngine = liveEgg.variables.find((variable) => variable.env_variable === "ENGINE");
 assert.strictEqual(liveEngine.default_value, "unity");
-assert.ok(liveEgg.docker_images["ghcr.io/evlaar-online/aioegg-staging:staging"]);
+assert.strictEqual(liveEgg.name, "GA Rust 2.1");
+assert.deepStrictEqual(Object.keys(liveEgg.docker_images), [
+	"ghcr.io/evlaar-online/aioegg:production",
+	"ghcr.io/evlaar-online/aioegg-staging:staging"
+]);
 assert.doesNotMatch(liveEgg.startup, /-logfile \/dev\/null/);
 
 const workflow = fs.readFileSync("./.github/workflows/publish.yml", "utf8");
