@@ -363,12 +363,25 @@ assert.strictEqual(
 );
 assert.deepStrictEqual(Object.keys(egg.docker_images), ["ghcr.io/evlaar-online/aioegg-staging:staging"]);
 assert.strictEqual(egg.docker_images["ghcr.io/evlaar-online/aioegg-staging:staging"], "ghcr.io/evlaar-online/aioegg-staging:staging");
+assert.match(egg.startup, /tr '\[:upper:\]' '\[:lower:\]'/);
+assert.doesNotMatch(egg.startup, /MODDING_ROOT/);
+assert.strictEqual(egg.variables.find((variable) => variable.env_variable === "MODDING_ROOT"), undefined);
 assert.match(egg.startup, /-logfile - /);
+const gameEngine = egg.variables.find((variable) => variable.env_variable === "ENGINE");
+assert.strictEqual(gameEngine.default_value, "unity");
+assert.match(gameEngine.rules, /ferrite/);
+assert.match(egg.scripts.installation.script, /new-engine/);
 assert.doesNotMatch(egg.startup, /LOG_FILE/);
 assert.doesNotMatch(egg.startup, /-logfile \/dev\/null/);
 
 const liveEgg = JSON.parse(fs.readFileSync("./egg-rust--all-in-one4-0.json", "utf8"));
+assert.match(liveEgg.startup, /tr '\[:upper:\]' '\[:lower:\]'/);
+assert.doesNotMatch(liveEgg.startup, /MODDING_ROOT/);
+assert.strictEqual(liveEgg.variables.find((variable) => variable.env_variable === "MODDING_ROOT"), undefined);
 assert.match(liveEgg.startup, /-logfile "\$\{LOG_FILE/);
+const liveEngine = liveEgg.variables.find((variable) => variable.env_variable === "ENGINE");
+assert.strictEqual(liveEngine.default_value, "unity");
+assert.ok(liveEgg.docker_images["ghcr.io/evlaar-online/aioegg-staging:staging"]);
 assert.doesNotMatch(liveEgg.startup, /-logfile \/dev\/null/);
 
 const workflow = fs.readFileSync("./.github/workflows/publish.yml", "utf8");
